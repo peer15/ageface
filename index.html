@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Age Scanner Pro</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👁️</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script defer src="script.js"></script>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" class="theme-toggle" title="Toggle Dark/Light Mode (T)">
+        🌙
+    </button>
+
+    <!-- Fullscreen Toggle -->
+    <button id="fullscreen-toggle" class="fullscreen-toggle" title="Fullscreen (F)">
+        ⛶
+    </button>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-overlay" class="tutorial-overlay">
+        <div class="tutorial-content">
+            <h2>👋 Selamat Datang di Age Scanner Pro!</h2>
+            <div class="tutorial-steps">
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <div class="step-text">
+                        <h3>Pilih Kamera</h3>
+                        <p>Pilih kamera dari dropdown jika ada lebih dari satu</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <div class="step-text">
+                        <h3>Buka Kamera</h3>
+                        <p>Klik tombol "1. Buka Kamera" dan izinkan akses</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <div class="step-text">
+                        <h3>Aktifkan AI</h3>
+                        <p>Klik "2. Aktifkan AI" dan tunggu model loading</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <span class="step-number">4</span>
+                    <div class="step-text">
+                        <h3>Scan Wajah</h3>
+                        <p>Sistem akan scan 3 detik lalu lock hasil. Klik 📸 untuk foto!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="keyboard-shortcuts">
+                <h3>⌨️ Keyboard Shortcuts:</h3>
+                <div class="shortcuts-grid">
+                    <div><kbd>Space</kbd> Ambil Foto</div>
+                    <div><kbd>R</kbd> Reset Scan</div>
+                    <div><kbd>F</kbd> Fullscreen</div>
+                    <div><kbd>T</kbd> Toggle Theme</div>
+                </div>
+            </div>
+            <button id="close-tutorial" class="btn primary">Mulai Sekarang!</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <h1><span class="icon">👁️</span> Age<span class="highlight">Scanner</span> Pro</h1>
+            <p>Analisis Usia Real-time Berbasis AI</p>
+        </header>
+
+        <main class="scanner-interface">
+            <!-- Statistics Dashboard -->
+            <div class="stats-dashboard" id="stats-dashboard">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-data">
+                        <div class="stat-value" id="total-scans">0</div>
+                        <div class="stat-label">Total Scan</div>
+                    </div>
+                </div>
+                <div class="stat-card" id="stability-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-data">
+                        <div class="stat-value" id="stability-status">Siap</div>
+                        <div class="stat-label">Status Stabilitas</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-data">
+                        <div class="stat-value" id="fps-counter">0</div>
+                        <div class="stat-label">FPS</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-data">
+                        <div class="stat-value" id="latency">0ms</div>
+                        <div class="stat-label">Latency</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-wrapper">
+                <video id="video" autoplay muted playsinline></video>
+                <canvas id="overlay"></canvas>
+                <div class="scanner-line"></div>
+                <div class="corner tl"></div>
+                <div class="corner tr"></div>
+                <div class="corner bl"></div>
+                <div class="corner br"></div>
+                
+                <!-- Loading Overlay -->
+                <div class="loading-overlay hidden" id="loading">
+                    <div class="spinner"></div>
+                    <p id="loading-text">Memuat...</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="status-panel">
+                    <div class="status-item">
+                        <span class="label">Status Kamera</span>
+                        <span class="value" id="camera-status">Menunggu</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Status AI</span>
+                        <span class="value" id="model-status">Belum Aktif</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="label">Deteksi</span>
+                        <span class="value" id="detect-status">0 Wajah</span>
+                    </div>
+                </div>
+
+                <div class="action-panel">
+                    <div class="camera-select-wrapper">
+                        <select id="camera-select" class="camera-select">
+                            <option value="">Mencari Kamera...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="btn-camera" class="btn primary" title="Buka Kamera">1. Buka Kamera</button>
+                        <button id="btn-ai" class="btn secondary" disabled title="Aktifkan AI">2. Aktifkan AI</button>
+                        <button id="btn-snap" class="btn secondary" disabled title="Ambil Foto (Space)">📸</button>
+                        <button id="btn-reset" class="btn secondary" disabled title="Reset Scan (R)">🔄</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Debug Log -->
+            <div id="debug-log" style="margin-top: 1rem; color: #00f2ff; font-family: monospace; font-size: 0.8rem; text-align: left; width: 100%; max-width: 720px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px; display: none; max-height: 100px; overflow-y: auto;"></div>
+            
+            <!-- History Panel -->
+            <div class="history-panel" id="history-panel" style="display: none;">
+                <h3>📊 Riwayat Scan</h3>
+                <div class="history-list" id="history-list">
+                    <!-- History items will be added here -->
+                </div>
+                <button id="clear-history" class="btn secondary" style="margin-top: 1rem; width: 100%;">Hapus Riwayat</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>Ditenagai oleh face-api.js & WebGL | v2.0 Pro</p>
+        </footer>
+    </div>
+</body>
+</html>
